@@ -1,0 +1,42 @@
+{
+  "name": "servico-de-calculo-de-fretes",
+  "version": "1.0.0",
+  "description": "Serviço reutilizável de cálculo de frete com múltiplas transportadoras.",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Emilly-Pinheiro/Servico-de-calculo-de-fretes.git"
+  },
+  "keywords": [
+    "frete",
+    "fastify",
+    "typescript",
+    "resiliencia",
+    "circuit-breaker"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Emilly-Pinheiro/Servico-de-calculo-de-fretes/issues"
+  },
+  "homepage": "https://github.com/Emilly-Pinheiro/Servico-de-calculo-de-fretes#readme",
+  "dependencies": {
+    "@fastify/swagger": "^9.0.0",
+    "@fastify/swagger-ui": "^5.0.0",
+    "cockatiel": "^3.2.1",
+    "fastify": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
