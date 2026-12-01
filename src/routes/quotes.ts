@@ -53,56 +53,60 @@ const quoteResponseSchema = {
 };
 
 //Declaração das rotas - atreladas às cotações
+export const QuoteRouts = (service: quoteService): FastifyPluginAsync =>
+async (app) => {
 
-//Post - Calcula as cotações de frete
-app.post(
-  "/v1/shipping/quotes",
-  { 
-    schema: {
-    tags: ["FRETE"],
-    summary: "Calcula as cotações de frete",
-    body: quoteBodySchema,
-    response: { 200: quoteResponseSchema },
-    },
-  }
-  async(req, reply) => {
-    const result = await service.quote(req.body);
-
-    //Verificar se nenhuma transportadora conseguiu fornecer uma cotação
-    if (result.quotes.length === 0) {
-      reply.code(503);
-    }
-
-    return result;
-  }
-)
-
-//Get - Lista a transportadoras
-app.get(
-  "/v1/shipping/carriers",
-  { 
-    schema: {
+  //Post - Calcula as cotações de frete
+  app.post(
+    "/v1/shipping/quotes",
+    { 
+      schema: {
       tags: ["FRETE"],
-      summary: "Lista as tranportadoras registradas",
+      summary: "Calcula as cotações de frete",
+      body: quoteBodySchema,
+      response: { 200: quoteResponseSchema },
+      },
     },
-  },
-  async() => {
-    return {
-      carriers: service.listCarriers()
-    }
-  }
-)
+    async(req, reply) => {
+      const result = await service.quote(req.body);
 
-//Get - Verifica o estado do serviço
-app.get(
-  "/health",
-  {
-    schema: {
-      tags: ["Operação"],
-      summary: "Estado do serviço e dos circuit breakers"
+      //Verificar se nenhuma transportadora conseguiu fornecer uma cotação
+      if (result.quotes.length === 0) {
+        reply.code(503);
+      }
+
+      return result;
     }
-  },
-  async() => {
-    return {status: "ok", carriers: service.health()}
-  }
-)
+  )
+
+  //Get - Lista a transportadoras
+  app.get(
+    "/v1/shipping/carriers",
+    { 
+      schema: {
+        tags: ["FRETE"],
+        summary: "Lista as tranportadoras registradas",
+      },
+    },
+    async() => {
+      return {
+        carriers: service.listCarriers()
+      }
+    }
+  )
+
+  //Get - Verifica o estado do serviço
+  app.get(
+    "/health",
+    {
+      schema: {
+        tags: ["Operação"],
+        summary: "Estado do serviço e dos circuit breakers"
+      }
+    },
+    async() => {
+      return {status: "ok", carriers: service.health()}
+    }
+  )
+}
+  
