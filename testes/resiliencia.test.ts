@@ -45,4 +45,33 @@ describe('TransportadoraResiliente', () => {
     await expect(transportadora.cotar(requisicao)).rejects.toThrow();
     expect(chamadas).toBe(chamadasAntes); // com o circuito aberto, o provedor nem é chamado
   });
+
+  it('passa para MeioAberto após o tempo de espera e fecha ao se recuperar', async () => {
+    let deveFalhar = true;
+    const recuperavel: ProvedorTransportadora = {
+      nome: 'Recuperavel',
+      cotar: async () => {
+        if (deveFalhar) throw new Error('falha temporaria');
+        return { transportadora: 'Recuperavel', precoBRL: 10, prazoDias: 2 };
+      },
+    };
+    const transportadora = new TransportadoraResiliente(recuperavel, {
+      tempoLimiteMs: 200,
+      maxTentativas: 0,
+      falhasParaAbrir: 2,
+      meioAbertoAposMs: 50,
+    });
+
+    await expect(transportadora.cotar(requisicao)).rejects.toThrow();
+    await expect(transportadora.cotar(requisicao)).rejects.toThrow();
+    expect(transportadora.estado()).toBe('Aberto');
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(transportadora.estado()).toBe('MeioAberto');
+
+    deveFalhar = false;
+    const resultado = await transportadora.cotar(requisicao);
+    expect(resultado.transportadora).toBe('Recuperavel');
+    expect(transportadora.estado()).toBe('Fechado');
+  });
 });

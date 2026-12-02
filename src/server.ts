@@ -24,6 +24,9 @@ async function iniciar() {
   const app = await construirAplicacao(transportadoras);
   await app.listen({ port: configuracao.porta, host: '0.0.0.0' });
   console.log(`Serviço de Frete no ar: http://localhost:${configuracao.porta}/docs`);
+  console.log(
+    `Configuração: taxaFalhaRemota=${configuracao.taxaFalhaRemota}, falhasParaAbrir=${configuracao.falhasParaAbrir}, meioAbertoAposMs=${configuracao.meioAbertoAposMs}ms`,
+  );
 }
 
 iniciar().catch((erro) => {

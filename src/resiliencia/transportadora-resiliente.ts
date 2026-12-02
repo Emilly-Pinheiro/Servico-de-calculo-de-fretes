@@ -31,15 +31,28 @@ export class TransportadoraResiliente implements ProvedorTransportadora {
   readonly nome: string;
   private readonly disjuntor: CircuitBreakerPolicy;
   private readonly politica: IPolicy;
+  private readonly meioAbertoAposMs: number;
+  private abertoEm: number | null = null;
 
   constructor(
     private readonly interna: ProvedorTransportadora,
     opcoes: OpcoesResiliencia,
   ) {
     this.nome = interna.nome;
+    this.meioAbertoAposMs = opcoes.meioAbertoAposMs;
     this.disjuntor = circuitBreaker(handleAll, {
       halfOpenAfter: opcoes.meioAbertoAposMs,
       breaker: new ConsecutiveBreaker(opcoes.falhasParaAbrir),
+    });
+    this.disjuntor.onBreak(() => {
+      this.abertoEm = Date.now();
+    });
+    this.disjuntor.onReset(() => {
+      this.abertoEm = null;
+    });
+    this.disjuntor.onStateChange((novoEstado) => {
+      const horario = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+      console.log(`[${horario}] [CircuitBreaker] ${this.nome}: ${ESTADOS_DISJUNTOR[novoEstado]}`);
     });
     const politicaRetentativa = retry(handleAll, {
       maxAttempts: opcoes.maxTentativas,
@@ -55,6 +68,13 @@ export class TransportadoraResiliente implements ProvedorTransportadora {
   }
 
   estado(): string {
+    if (
+      this.disjuntor.state === CircuitState.Open &&
+      this.abertoEm !== null &&
+      Date.now() - this.abertoEm >= this.meioAbertoAposMs
+    ) {
+      return 'MeioAberto';
+    }
     return ESTADOS_DISJUNTOR[this.disjuntor.state]; // 'Fechado', 'Aberto' ou 'MeioAberto'
   }
 }
